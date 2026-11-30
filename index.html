@@ -111,6 +111,16 @@
 </head>
 <body>
 
+  <!-- Fish Audio Settings Button & Menu -->
+  <button onclick="toggleSettings()" style="position: absolute; top: 20px; right: 20px; z-index: 99; background: transparent; border: none; color: #ff5533; font-size: 24px; cursor: pointer;">⚙️</button>
+
+  <div id="settings-panel" style="position: absolute; top: 60px; right: 20px; z-index: 100; background: rgba(0,0,0,0.9); padding: 15px; border: 1px solid #ff2200; border-radius: 10px; display: none; flex-direction: column; gap: 10px; width: 280px;">
+    <h3 style="color: #ff5533; font-family: monospace; font-size: 14px; margin-bottom: 5px;">Fish Audio Voice Settings</h3>
+    <input type="password" id="api-key-input" placeholder="Paste API Key here..." style="padding: 8px; background: #1a0000; border: 1px solid #ff2200; color: white; border-radius: 5px; font-size: 12px;">
+    <input type="text" id="voice-id-input" placeholder="Paste Voice ID here..." style="padding: 8px; background: #1a0000; border: 1px solid #ff2200; color: white; border-radius: 5px; font-size: 12px;">
+    <button onclick="saveSettings()" style="padding: 8px; background: #ff2200; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Save Keys</button>
+  </div>
+
   <div class="jarvis-container" id="jarvis-ui">
     <svg class="jarvis-svg" viewBox="0 0 680 680" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -154,6 +164,32 @@
     let recognition;
     let isListening = false;
 
+    // --- FISH AUDIO SETTINGS LOGIC ---
+    let fishApiKey = localStorage.getItem('fishApiKey') || '';
+    let fishVoiceId = localStorage.getItem('fishVoiceId') || '';
+
+    function toggleSettings() {
+      const panel = document.getElementById('settings-panel');
+      panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+      if (fishApiKey) document.getElementById('api-key-input').value = fishApiKey;
+      if (fishVoiceId) document.getElementById('voice-id-input').value = fishVoiceId;
+    }
+
+    function saveSettings() {
+      const key = document.getElementById('api-key-input').value.trim();
+      const voice = document.getElementById('voice-id-input').value.trim();
+      
+      localStorage.setItem('fishApiKey', key);
+      localStorage.setItem('fishVoiceId', voice);
+      
+      fishApiKey = key;
+      fishVoiceId = voice;
+      
+      document.getElementById('settings-panel').style.display = 'none';
+      statusText.innerText = "Settings Saved!";
+    }
+
+    // --- VOICE RECOGNITION (LISTENING) ---
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.continuous = false;
@@ -187,24 +223,56 @@
       };
     }
 
-    function speak(text) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices();
-      const jarvisVoice = voices.find(voice => voice.name.includes('Google UK English Male') || voice.name.includes('Daniel'));
-      if (jarvisVoice) utterance.voice = jarvisVoice;
-      
-      utterance.pitch = 0.9;
-      utterance.rate = 1.0;
-      
-      utterance.onstart = function() {
-        document.body.classList.remove('listening');
-        document.body.classList.remove('thinking');
-        statusText.innerText = `Jarvis: "${text}"`;
-      };
-      
-      window.speechSynthesis.speak(utterance);
+    // --- SPEAKING (FISH AUDIO OR PHONE FALLBACK) ---
+    async function speak(text) {
+      statusText.innerText = `Jarvis: "${text}"`;
+      document.body.classList.remove('listening');
+      document.body.classList.remove('thinking');
+
+      // If no keys are entered, use the phone's default voice
+      if (!fishApiKey || !fishVoiceId) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const jarvisVoice = voices.find(voice => voice.name.includes('Google UK English Male') || voice.name.includes('Daniel'));
+        if (jarvisVoice) utterance.voice = jarvisVoice;
+        utterance.pitch = 0.9;
+        window.speechSynthesis.speak(utterance);
+        return;
+      }
+
+      // Try Fish Audio
+      try {
+        const response = await fetch('https://api.fish.audio/v1/tts', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${fishApiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            text: text,
+            reference_id: fishVoiceId,
+            model: 's2.1-pro-free',
+            format: 'mp3'
+          })
+        });
+
+        if (!response.ok) throw new Error('Fish Audio request failed');
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        audio.play();
+
+      } catch (error) {
+        console.error(error);
+        // If Fish Audio fails, fallback to phone voice
+        const utterance = new SpeechSynthesisUtterance(text);
+        window.speechSynthesis.speak(utterance);
+        statusText.innerText = `Jarvis (Fallback): "${text}"`;
+      }
     }
 
+    // --- AI BRAIN (FREE API) ---
     async function askAI(userMessage) {
       document.body.classList.remove('listening');
       document.body.classList.add('thinking');
@@ -212,13 +280,11 @@
 
       try {
         const prompt = `You are JARVIS, a highly intelligent, polite AI assistant. Keep your answers brief and conversational. User asks: ${userMessage}`;
-        
         const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
         
         if (!response.ok) throw new Error("Network response was not ok");
         
         const aiResponse = await response.text();
-        
         speak(aiResponse);
 
       } catch (error) {
@@ -229,6 +295,7 @@
       }
     }
 
+    // --- MANUAL INPUT ---
     function handleManualInput() {
       const input = document.getElementById('text-input');
       const text = input.value.trim();
@@ -239,29 +306,4 @@
       }
     }
 
-    document.getElementById('text-input').addEventListener('keypress', function (e) {
-      if (e.key === 'Enter') {
-        handleManualInput();
-      }
-    });
-
-    document.getElementById('jarvis-ui').addEventListener('click', () => {
-      if (window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-      }
-      
-      if (recognition && !isListening) {
-        try {
-          recognition.start();
-        } catch(e) {
-          console.log("Already listening");
-        }
-      }
-    });
-
-    window.speechSynthesis.onvoiceschanged = () => {
-      window.speechSynthesis.getVoices();
-    };
-  </script>
-</body>
-                                  </html>
+    document.getElementById('text-inp
