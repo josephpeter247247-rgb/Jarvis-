@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis AI</title>
+    <style>
+        body {
+            background-color: #050510;
+            color: #00f0ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .orb-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+        }
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 20px rgba(0, 240, 255, 0.1);
+            animation: rotate 10s linear infinite;
+        }
+        .ring:nth-child(1) { width: 100%; height: 100%; animation-duration: 15s; }
+        .ring:nth-child(2) { width: 80%; height: 80%; animation-duration: 10s; animation-direction: reverse; border-style: dashed; }
+        .ring:nth-child(3) { width: 60%; height: 60%; animation-duration: 8s; border-width: 4px; }
+        .core {
+            width: 40%;
+            height: 40%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00f0ff 0%, #003366 70%, transparent 100%);
+            box-shadow: 0 0 50px #00f0ff;
+            animation: pulse 2s infinite alternate;
+            z-index: 2;
+        }
+        @keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.1); opacity: 1; } }
+        .listening .ring { border-color: rgba(0, 255, 100, 0.6); box-shadow: 0 0 30px rgba(0, 255, 100, 0.5); }
+        .listening .core { background: radial-gradient(circle, #00ff64 0%, #004d1a 70%, transparent 100%); box-shadow: 0 0 60px #00ff64; }
+        #status { font-size: 1.2rem; color: #00f0ff; text-align: center; min-height: 30px; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+        #transcript { margin-top: 10px; color: #888; font-style: italic; text-align: center; padding: 0 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="orb-container" id="orb">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="core"></div>
+    </div>
+    
+    <div id="status">Tap the orb to start</div>
+    <div id="transcript"></div>
+
+    <script>
+        const orb = document.getElementById('orb');
+        const status = document.getElementById('status');
+        const transcriptText = document.getElementById('transcript');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) { status.innerText = "Speech Recognition not supported."; }
+
+        const recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+
+        // --- THE JARVIS VOICE ---
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            const voices = window.speechSynthesis.getVoices();
+            
+            let jarvisVoice = voices.find(v => v.name === 'Google UK English Male');
+            if (!jarvisVoice) jarvisVoice = voices.find(v => v.name === 'Daniel');
+            if (!jarvisVoice) jarvisVoice = voices.find(v => v.lang === 'en-GB');
+            
+            if (jarvisVoice) u.voice = jarvisVoice;
+            u.pitch = 0.85; 
+            u.rate = 0.9;   
+            u.volume = 1.0;
+
+            status.innerText = "Jarvis";
+            window.speechSynthesis.speak(u);
+        }
+
+        window.speechSynthesis.onvoiceschanged = () => {
+            window.speechSynthesis.getVoices();
+        };
+
+        // --- THE BASIC BRAIN (NO API NEEDED) ---
+        const answers = {
+            "hello": "Hello. I am ready to assist you.",
+            "hi": "Hello. How can I help you today?",
+            "who are you": "I am Jarvis, your personal AI assistant.",
+            "what is your name": "My name is Jarvis.",
+            "how are you": "I am functioning at optimal capacity.",
+            "time": "I am sorry, I do not have access to the real time clock right now.",
+            "joke": "Why did the AI cross the road? To get to the other data center."
+        };
+
+        function getResponse(userText) {
+            const lowerText = userText.toLowerCase();
+            
+            for (const key in answers) {
+                if (lowerText.includes(key)) {
+                    return answers[key];
+                }
+            }
+            return "I heard you say: " + userText + ". But I don't have an AI brain connected to answer that yet.";
+        }
+
+        // --- INTERACTION ---
+        orb.addEventListener('click', () => {
+            status.innerText = "Listening...";
+            transcriptText.innerText = "";
+            orb.classList.add('listening');
+            recognition.start();
+        });
+
+        recognition.onresult = (event) => {
+            const userText = event.results[0][0].transcript;
+            transcriptText.innerText = 'You: "' + userText + '"';
+            
+            const reply = getResponse(userText);
+            
+            setTimeout(() => {
+                speak(reply);
+            }, 300);
+        };
+
+        recognition.onerror = (event) => {
+            status.innerText = "Error: " + event.error;
+            orb.classList.remove('listening');
+        };
+
+        recognition.onend = () => {
+            orb.classList.remove('listening');
+            if (!window.speechSynthesis.speaking) {
+                status.innerText = "Tap the orb to start";
+            }
+        };
+    </script>
+</body>
+</html>
