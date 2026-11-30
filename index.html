@@ -174,24 +174,40 @@
       }
     }
 
+    // --- AI BRAIN WITH RETRY FEATURE ---
     async function askAI(userMessage) {
       document.body.classList.remove('listening');
       statusText.innerText = "Processing...";
 
-      try {
-        // NEW PROMPT: Forcing the AI to answer in 2 sentences max!
-        const prompt = `You are JARVIS, a highly intelligent, polite AI assistant. Keep your answers extremely brief (maximum 2 sentences). User asks: ${userMessage}`;
-        
-        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
-        
-        if (!response.ok) throw new Error("Network response was not ok");
-        
-        const aiResponse = await response.text();
-        speak(aiResponse);
+      const prompt = `You are JARVIS, a highly intelligent, polite AI assistant. Keep your answers extremely brief (maximum 2 sentences). User asks: ${userMessage}`;
+      const encodedPrompt = encodeURIComponent(prompt);
+      
+      let success = false;
+      let attempts = 0;
 
-      } catch (error) {
-        console.error(error);
-        statusText.innerText = "Connection failed. Please try again.";
+      // Try up to 3 times if the connection fails
+      while (!success && attempts < 3) {
+        try {
+          attempts++;
+          const response = await fetch(`https://text.pollinations.ai/${encodedPrompt}`);
+          
+          if (response.ok) {
+            const aiResponse = await response.text();
+            speak(aiResponse);
+            success = true; // It worked! Break out of the loop
+          } else {
+            throw new Error("Server not ok");
+          }
+        } catch (error) {
+          console.log(`Attempt ${attempts} failed. Retrying...`);
+          // Wait 1 second before trying again
+          await new Promise(resolve => setTimeout(resolve, 1000)); 
+        }
+      }
+
+      // If it failed 3 times, give up
+      if (!success) {
+        statusText.innerText = "Connection failed after 3 tries.";
         speak("I am having trouble connecting to my main network.");
       }
     }
