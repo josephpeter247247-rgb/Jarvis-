@@ -3,102 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JARVIS · AI ASSISTANT</title>
+  <title>JARVIS · LITE</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     body {
-      background: radial-gradient(circle at 50% 50%, #1a0000 0%, #000000 100%);
+      background: #0a0000;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-family: 'Segoe UI', 'Arial', sans-serif;
+      font-family: 'Segoe UI', Arial, sans-serif;
       overflow: hidden;
-      transition: background 0.5s ease;
     }
-
-    body.listening { background: radial-gradient(circle at 50% 50%, #001a05 0%, #000000 100%); }
-    body.thinking { background: radial-gradient(circle at 50% 50%, #1a1a00 0%, #000000 100%); }
-
-    .jarvis-container {
+    /* Lightweight spinning rings (No heavy glows) */
+    .ring-container {
       position: relative;
-      width: 680px;
-      height: 680px;
+      width: 300px;
+      height: 300px;
       display: flex;
       align-items: center;
       justify-content: center;
+      margin-bottom: 20px;
     }
-
-    /* FIXED: Changed 'visible' to 'hidden' to stop the left-side glitch */
-    .jarvis-svg { width: 100%; height: 100%; display: block; overflow: hidden; }
-
-    .ring-outer-red { transform-origin: 340px 340px; animation: spinOuterRed 30s linear infinite; }
-    .ring-green-accent { transform-origin: 340px 340px; animation: spinGreenAccent 20s linear infinite reverse; }
-    .ring-middle-red { transform-origin: 340px 340px; animation: spinMiddleRed 15s linear infinite, pulseRed 3s ease-in-out infinite; }
-    .ring-inner-red { transform-origin: 340px 340px; animation: spinInnerRed 8s linear infinite, pulseRed 2.5s ease-in-out infinite; }
-    .jarvis-text { animation: textGlow 2.5s ease-in-out infinite; transform-origin: 340px 340px; }
-    .core-glow { animation: corePulse 2.8s ease-in-out infinite, flicker 4s infinite; }
-    
-    .orbit-dot-red { animation: orbitRed 8s linear infinite; transform-origin: 340px 340px; }
-    .orbit-dot-green { animation: orbitGreen 12s linear infinite reverse; transform-origin: 340px 340px; }
-    .orbit-dot-red-2 { animation: orbitRed2 6s linear infinite; transform-origin: 340px 340px; }
-    .orbit-dot-green-2 { animation: orbitGreen2 16s linear infinite reverse; transform-origin: 340px 340px; }
-
-    @keyframes spinOuterRed { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes spinGreenAccent { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes spinMiddleRed { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes spinInnerRed { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes orbitRed { 0% { transform: rotate(0deg) translateX(230px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(230px) rotate(-360deg); } }
-    @keyframes orbitGreen { 0% { transform: rotate(0deg) translateX(210px) rotate(0deg); } 100% { transform: rotate(-360deg) translateX(210px) rotate(360deg); } }
-    @keyframes orbitRed2 { 0% { transform: rotate(0deg) translateX(170px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(170px) rotate(-360deg); } }
-    @keyframes orbitGreen2 { 0% { transform: rotate(0deg) translateX(150px) rotate(0deg); } 100% { transform: rotate(-360deg) translateX(150px) rotate(360deg); } }
-    @keyframes pulseRed { 0% { opacity: 0.7; filter: drop-shadow(0 0 8px #ff2200); } 50% { opacity: 1; filter: drop-shadow(0 0 25px #ff3300) drop-shadow(0 0 45px #ff0000); } 100% { opacity: 0.7; filter: drop-shadow(0 0 8px #ff2200); } }
-    @keyframes corePulse { 0% { opacity: 0.4; transform: scale(0.95); } 50% { opacity: 0.9; transform: scale(1.05); } 100% { opacity: 0.4; transform: scale(0.95); } }
-    @keyframes textGlow { 0% { opacity: 0.6; filter: drop-shadow(0 0 6px #ff3300); } 50% { opacity: 1; filter: drop-shadow(0 0 20px #ff2200) drop-shadow(0 0 40px #ff0000); } 100% { opacity: 0.6; filter: drop-shadow(0 0 6px #ff3300); } }
-    @keyframes flicker { 0% { opacity: 0.9; } 25% { opacity: 1; } 50% { opacity: 0.7; } 75% { opacity: 1; } 100% { opacity: 0.9; } }
-
-    .jarvis-container::before {
-      content: ''; position: absolute; width: 800px; height: 800px;
-      background: radial-gradient(circle, rgba(255, 30, 0, 0.08) 0%, transparent 70%);
-      border-radius: 50%; pointer-events: none; z-index: -1;
-      animation: auraPulse 4s ease-in-out infinite; transition: background 0.5s;
-    }
-    body.listening .jarvis-container::before { background: radial-gradient(circle, rgba(0, 255, 60, 0.08) 0%, transparent 70%); }
-    @keyframes auraPulse { 0% { opacity: 0.3; transform: scale(0.9); } 50% { opacity: 0.7; transform: scale(1.1); } 100% { opacity: 0.3; transform: scale(0.9); } }
-
-    #status-text {
+    .ring {
       position: absolute;
-      bottom: 80px;
+      border-radius: 50%;
+      border: 3px dashed #ff2200;
       width: 100%;
-      text-align: center;
+      height: 100%;
+      animation: spin 10s linear infinite;
+    }
+    .ring-inner {
+      width: 70%;
+      height: 70%;
+      border: 3px solid #22ff44;
+      animation: spinReverse 6s linear infinite;
+    }
+    .core {
+      width: 30%;
+      height: 30%;
+      background: radial-gradient(circle, #ff5533, #550000);
+      border-radius: 50%;
+      box-shadow: 0 0 20px #ff2200;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes spinReverse { 100% { transform: rotate(-360deg); } }
+    
+    .text {
       color: #ff5533;
-      font-family: 'Courier New', monospace;
+      font-family: monospace;
       font-size: 16px;
       font-weight: bold;
-      text-shadow: 0 0 10px #ff2200;
-      transition: color 0.3s ease;
+      text-align: center;
+      margin-bottom: 20px;
       padding: 0 20px;
+      min-height: 50px;
     }
-    body.listening #status-text { color: #22ff44; text-shadow: 0 0 10px #00ff33; }
-    body.thinking #status-text { color: #ffff33; text-shadow: 0 0 10px #ffaa00; }
-
     .input-area {
-      position: absolute;
-      bottom: 20px;
-      width: 90%;
       display: flex;
       gap: 10px;
+      width: 90%;
+      max-width: 400px;
     }
     .input-area input {
       flex: 1;
       padding: 10px;
-      background: rgba(255, 50, 0, 0.1);
+      background: #1a0000;
       border: 1px solid #ff2200;
       color: #ff5533;
       border-radius: 5px;
       outline: none;
-      font-family: monospace;
     }
     .input-area button {
       padding: 10px 15px;
@@ -108,52 +83,36 @@
       border-radius: 5px;
       font-weight: bold;
     }
+    /* Settings */
+    .settings-btn {
+      position: absolute; top: 20px; right: 20px; z-index: 9999;
+      background: transparent; border: none; color: #ff5533; font-size: 24px;
+    }
+    #settings-panel {
+      position: absolute; top: 60px; right: 20px; z-index: 10000;
+      background: rgba(0,0,0,0.9); padding: 15px; border: 1px solid #ff2200;
+      border-radius: 10px; display: none; flex-direction: column; gap: 10px; width: 250px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- FIXED: Increased z-index to 9999 so it's clickable above the Jarvis circle -->
-  <button onclick="toggleSettings()" style="position: absolute; top: 20px; right: 20px; z-index: 9999; background: transparent; border: none; color: #ff5533; font-size: 24px; cursor: pointer;">⚙️</button>
+  <button class="settings-btn" onclick="toggleSettings()">⚙️</button>
 
-  <!-- FIXED: Increased z-index to 10000 -->
-  <div id="settings-panel" style="position: absolute; top: 60px; right: 20px; z-index: 10000; background: rgba(0,0,0,0.9); padding: 15px; border: 1px solid #ff2200; border-radius: 10px; display: none; flex-direction: column; gap: 10px; width: 280px;">
-    <h3 style="color: #ff5533; font-family: monospace; font-size: 14px; margin-bottom: 5px;">Fish Audio Voice Settings</h3>
-    <input type="password" id="api-key-input" placeholder="Paste API Key here..." style="padding: 8px; background: #1a0000; border: 1px solid #ff2200; color: white; border-radius: 5px; font-size: 12px;">
-    <input type="text" id="voice-id-input" placeholder="Paste Voice ID here..." style="padding: 8px; background: #1a0000; border: 1px solid #ff2200; color: white; border-radius: 5px; font-size: 12px;">
-    <button onclick="saveSettings()" style="padding: 8px; background: #ff2200; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Save Keys</button>
+  <div id="settings-panel">
+    <h3 style="color: #ff5533; font-family: monospace; font-size: 14px;">Fish Audio Settings</h3>
+    <input type="password" id="api-key-input" placeholder="Paste API Key here...">
+    <input type="text" id="voice-id-input" placeholder="Paste Voice ID here...">
+    <button onclick="saveSettings()" style="background: #ff2200; color: white; padding: 8px; border: none; border-radius: 5px;">Save Keys</button>
   </div>
 
-  <div class="jarvis-container" id="jarvis-ui">
-    <svg class="jarvis-svg" viewBox="0 0 680 680" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <filter id="glowRedOuter" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8" result="blur1" /><feGaussianBlur stdDeviation="16" result="blur2" /><feMerge><feMergeNode in="blur2" /><feMergeNode in="blur1" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        <filter id="glowRedSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        <filter id="glowRedIntense" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="blur1" /><feGaussianBlur stdDeviation="22" result="blur2" /><feMerge><feMergeNode in="blur2" /><feMergeNode in="blur1" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        <filter id="glowGreenSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        <filter id="glowGreenIntense" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="blur1" /><feGaussianBlur stdDeviation="14" result="blur2" /><feMerge><feMergeNode in="blur2" /><feMergeNode in="blur1" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        <radialGradient id="coreRedGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff8866" stop-opacity="0.9" /><stop offset="40%" stop-color="#ff3300" stop-opacity="0.7" /><stop offset="100%" stop-color="#550000" stop-opacity="0.1" /></radialGradient>
-        <linearGradient id="ringGradGreen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22ff44" stop-opacity="0.9" /><stop offset="100%" stop-color="#008822" stop-opacity="0.7" /></linearGradient>
-        <linearGradient id="ringGradRedBright" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff5533" stop-opacity="0.95" /><stop offset="100%" stop-color="#cc0000" stop-opacity="0.8" /></linearGradient>
-      </defs>
-      <circle cx="340" cy="340" r="310" fill="#0a0000" opacity="0.8" />
-      <g class="ring-outer-red"><circle cx="340" cy="340" r="290" fill="none" stroke="#ff2200" stroke-width="2" stroke-dasharray="3 15" opacity="0.7" filter="url(#glowRedSoft)" /><circle cx="340" cy="340" r="280" fill="none" stroke="#ff3300" stroke-width="1.5" stroke-dasharray="1 22" opacity="0.5" /><circle cx="340" cy="340" r="272" fill="none" stroke="#ff2200" stroke-width="1" stroke-dasharray="2 30" opacity="0.4" /></g>
-      <g class="ring-green-accent"><circle cx="340" cy="340" r="250" fill="none" stroke="url(#ringGradGreen)" stroke-width="3" stroke-dasharray="40 30 15 30" opacity="0.85" filter="url(#glowGreenIntense)" /><circle cx="340" cy="340" r="240" fill="none" stroke="#22ff44" stroke-width="1" stroke-dasharray="5 25" opacity="0.5" /></g>
-      <g class="ring-middle-red"><circle cx="340" cy="340" r="215" fill="none" stroke="url(#ringGradRedBright)" stroke-width="5" opacity="0.9" filter="url(#glowRedOuter)" /><circle cx="340" cy="340" r="200" fill="none" stroke="#ff3300" stroke-width="1.5" opacity="0.6" stroke-dasharray="10 8" /></g>
-      <g class="ring-inner-red"><circle cx="340" cy="340" r="170" fill="none" stroke="#ff4422" stroke-width="4" stroke-dasharray="25 10 5 10" opacity="0.9" filter="url(#glowRedIntense)" /><circle cx="340" cy="340" r="155" fill="none" stroke="#ff6644" stroke-width="2" stroke-dasharray="4 12" opacity="0.7" /></g>
-      <g opacity="0.5"><path d="M 340 140 A 200 200 0 0 1 460 200" fill="none" stroke="#ff3300" stroke-width="2" filter="url(#glowRedSoft)" /><path d="M 340 540 A 200 200 0 0 1 220 480" fill="none" stroke="#ff3300" stroke-width="2" filter="url(#glowRedSoft)" /><path d="M 140 340 A 200 200 0 0 1 200 220" fill="none" stroke="#ff3300" stroke-width="2" filter="url(#glowRedSoft)" /><path d="M 540 340 A 200 200 0 0 1 480 460" fill="none" stroke="#ff3300" stroke-width="2" filter="url(#glowRedSoft)" /></g>
-      <circle class="core-glow" cx="340" cy="340" r="85" fill="url(#coreRedGrad)" filter="url(#glowRedIntense)" opacity="0.8" /><circle cx="340" cy="340" r="18" fill="#ffaaaa" opacity="0.8" filter="url(#glowRedSoft)" /><circle cx="340" cy="340" r="8" fill="#ffffff" opacity="0.9" />
-      <text class="jarvis-text" x="340" y="355" text-anchor="middle" font-family="'Courier New', monospace" font-size="32" font-weight="bold" letter-spacing="6" fill="#ff5533" filter="url(#glowRedIntense)">J.A.R.V.I.S.</text>
-      <g class="orbit-dot-red"><circle cx="340" cy="340" r="6" fill="#ff5533" filter="url(#glowRedIntense)" opacity="0.95" transform="translate(230, 0)" /></g><g class="orbit-dot-green"><circle cx="340" cy="340" r="5" fill="#44ff66" filter="url(#glowGreenIntense)" opacity="0.9" transform="translate(0, 210)" /></g><g class="orbit-dot-red-2"><circle cx="340" cy="340" r="4" fill="#ff8866" filter="url(#glowRedSoft)" opacity="0.9" transform="translate(0, 170)" /></g><g class="orbit-dot-green-2"><circle cx="340" cy="340" r="3.5" fill="#88ffaa" filter="url(#glowGreenSoft)" opacity="0.9" transform="translate(150, 0)" /></g>
-      <circle cx="340" cy="340" r="120" fill="none" stroke="#ff3300" stroke-width="1" stroke-dasharray="2 18" opacity="0.5" filter="url(#glowRedSoft)" />
-      <line x1="100" y1="340" x2="150" y2="340" stroke="#ff2200" stroke-width="1.5" opacity="0.6" filter="url(#glowRedSoft)" /><line x1="530" y1="340" x2="580" y2="340" stroke="#ff2200" stroke-width="1.5" opacity="0.6" filter="url(#glowRedSoft)" /><line x1="340" y1="100" x2="340" y2="150" stroke="#ff2200" stroke-width="1.5" opacity="0.6" filter="url(#glowRedSoft)" /><line x1="340" y1="530" x2="340" y2="580" stroke="#ff2200" stroke-width="1.5" opacity="0.6" filter="url(#glowRedSoft)" />
-      <circle cx="150" cy="340" r="3" fill="#ff5533" filter="url(#glowRedIntense)" opacity="0.9" /><circle cx="530" cy="340" r="3" fill="#ff5533" filter="url(#glowRedIntense)" opacity="0.9" /><circle cx="340" cy="150" r="3" fill="#ff5533" filter="url(#glowRedIntense)" opacity="0.9" /><circle cx="340" cy="530" r="3" fill="#ff5533" filter="url(#glowRedIntense)" opacity="0.9" />
-      <g opacity="0.4" filter="url(#glowRedSoft)"><path d="M 120 120 L 120 90 L 150 90" fill="none" stroke="#ff3300" stroke-width="2" /><path d="M 560 120 L 560 90 L 530 90" fill="none" stroke="#ff3300" stroke-width="2" /><path d="M 120 560 L 120 590 L 150 590" fill="none" stroke="#ff3300" stroke-width="2" /><path d="M 560 560 L 560 590 L 530 590" fill="none" stroke="#ff3300" stroke-width="2" /></g>
-      <g filter="url(#glowGreenSoft)" opacity="0.7"><rect x="280" y="75" width="120" height="3" fill="#22ff44" /><rect x="280" y="602" width="120" height="3" fill="#22ff44" /><circle cx="260" cy="76.5" r="2" fill="#44ff66" /><circle cx="420" cy="76.5" r="2" fill="#44ff66" /><circle cx="260" cy="603.5" r="2" fill="#44ff66" /><circle cx="420" cy="603.5" r="2" fill="#44ff66" /></g>
-      <text x="115" y="200" font-family="'Courier New', monospace" font-size="8" fill="#ff4422" opacity="0.5" filter="url(#glowRedSoft)">SYS.ON</text><text x="560" y="200" font-family="'Courier New', monospace" font-size="8" fill="#ff4422" opacity="0.5" filter="url(#glowRedSoft)">PWR 98%</text><text x="115" y="490" font-family="'Courier New', monospace" font-size="8" fill="#ff4422" opacity="0.5" filter="url(#glowRedSoft)">LINK.02</text><text x="560" y="490" font-family="'Courier New', monospace" font-size="8" fill="#ff4422" opacity="0.5" filter="url(#glowRedSoft)">SEC.7A</text>
-    </svg>
+  <div class="ring-container">
+    <div class="ring"></div>
+    <div class="ring ring-inner"></div>
+    <div class="core"></div>
   </div>
 
-  <div id="status-text">Tap Screen to Speak</div>
+  <div class="text" id="status-text">Tap the screen to speak</div>
 
   <div class="input-area">
     <input type="text" id="text-input" placeholder="Type a message...">
@@ -166,7 +125,6 @@
     let recognition;
     let isListening = false;
 
-    // --- FISH AUDIO SETTINGS LOGIC ---
     let fishApiKey = localStorage.getItem('fishApiKey') || '';
     let fishVoiceId = localStorage.getItem('fishVoiceId') || '';
 
@@ -178,126 +136,72 @@
     }
 
     function saveSettings() {
-      const key = document.getElementById('api-key-input').value.trim();
-      const voice = document.getElementById('voice-id-input').value.trim();
-      
-      localStorage.setItem('fishApiKey', key);
-      localStorage.setItem('fishVoiceId', voice);
-      
-      fishApiKey = key;
-      fishVoiceId = voice;
-      
+      fishApiKey = document.getElementById('api-key-input').value.trim();
+      fishVoiceId = document.getElementById('voice-id-input').value.trim();
+      localStorage.setItem('fishApiKey', fishApiKey);
+      localStorage.setItem('fishVoiceId', fishVoiceId);
       document.getElementById('settings-panel').style.display = 'none';
       statusText.innerText = "Settings Saved!";
     }
 
-    // --- VOICE RECOGNITION (LISTENING) ---
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.continuous = false;
-      recognition.interimResults = false;
       recognition.lang = 'en-US';
-
-      recognition.onstart = function() {
-        isListening = true;
-        document.body.classList.add('listening');
-        document.body.classList.remove('thinking');
-        statusText.innerText = "Listening...";
-      };
-
+      recognition.onstart = function() { isListening = true; statusText.innerText = "Listening..."; };
       recognition.onresult = function(event) {
-        const userSpeech = event.results[0][0].transcript;
-        statusText.innerText = `You: "${userSpeech}"`;
-        askAI(userSpeech); 
+        statusText.innerText = `You: "${event.results[0][0].transcript}"`;
+        askAI(event.results[0][0].transcript); 
       };
-
-      recognition.onerror = function(event) {
-        document.body.classList.remove('listening');
-        statusText.innerText = "Error: " + event.error;
-        isListening = false;
-      };
-
-      recognition.onend = function() {
-        if(isListening) {
-            document.body.classList.remove('listening');
-            isListening = false;
-        }
-      };
+      recognition.onend = function() { isListening = false; };
     }
 
-    // --- SPEAKING (FISH AUDIO OR PHONE FALLBACK) ---
     async function speak(text) {
-      // Clean up asterisks so it doesn't read "star star"
-      const cleanText = text.replace(/\*\*/g, '').replace(/\*/g, '');
-      
-      statusText.innerText = `Jarvis: "${cleanText}"`;
-      document.body.classList.remove('listening');
-      document.body.classList.remove('thinking');
-
-      // If no keys are entered, use the phone's default voice
+      statusText.innerText = `Jarvis: "${text}"`;
       if (!fishApiKey || !fishVoiceId) {
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        const voices = window.speechSynthesis.getVoices();
-        const jarvisVoice = voices.find(voice => voice.name.includes('Google UK English Male') || voice.name.includes('Daniel'));
-        if (jarvisVoice) utterance.voice = jarvisVoice;
-        utterance.pitch = 0.9;
-        window.speechSynthesis.speak(utterance);
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
         return;
       }
-
-      // Try Fish Audio
       try {
         const response = await fetch('https://api.fish.audio/v1/tts', {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${fishApiKey}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            text: cleanText,
-            reference_id: fishVoiceId,
-            model: 's2.1-pro-free',
-            format: 'mp3'
-          })
+          headers: { 'Authorization': `Bearer ${fishApiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text, reference_id: fishVoiceId, model: 's2.1-pro-free', format: 'mp3' })
         });
-
-        if (!response.ok) throw new Error('Fish Audio request failed');
-
-        const audioBlob = await response.blob();
-        const audioUrl = URL.createObjectURL(audioBlob);
-        const audio = new Audio(audioUrl);
+        if (!response.ok) throw new Error('Failed');
+        const audio = new Audio(URL.createObjectURL(await response.blob()));
         audio.play();
-
       } catch (error) {
-        console.error(error);
-        // If Fish Audio fails, fallback to phone voice
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        window.speechSynthesis.speak(utterance);
-        statusText.innerText = `Jarvis (Fallback): "${cleanText}"`;
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
       }
     }
 
-    // --- AI BRAIN (FREE API) ---
     async function askAI(userMessage) {
-      document.body.classList.remove('listening');
-      document.body.classList.add('thinking');
       statusText.innerText = "Processing...";
-
       try {
-        const prompt = `You are JARVIS, a highly intelligent, polite AI assistant. Keep your answers brief and conversational. User asks: ${userMessage}`;
+        const prompt = `You are JARVIS, a polite AI. Keep answers brief. User: ${userMessage}`;
         const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
-        
-        if (!response.ok) throw new Error("Network response was not ok");
-        
-        const aiResponse = await response.text();
-        speak(aiResponse);
-
+        speak(await response.text());
       } catch (error) {
-        console.error(error);
-        document.body.classList.remove('thinking');
-        statusText.innerText = "Connection failed. Please try again.";
-        speak("I am having trouble connecting to my main network.");
+        statusText.innerText = "Connection failed.";
+        speak("I am having trouble connecting.");
       }
     }
 
-    // --
+    function handleManualInput() {
+      const input = document.getElementById('text-input');
+      if (input.value.trim() !== "") {
+        statusText.innerText = `You: "${input.value}"`;
+        askAI(input.value);
+        input.value = ""; 
+      }
+    }
+
+    document.body.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
+        if (recognition && !isListening) { try { recognition.start(); } catch(e){} }
+      }
+    });
+  </script>
+</body>
+  </html>
