@@ -179,9 +179,9 @@
       statusText.innerText = "Processing...";
 
       try {
-        const prompt = `You are JARVIS, a highly intelligent, polite AI assistant. Keep your answers brief and conversational. User asks: ${userMessage}`;
+        // NEW PROMPT: Forcing the AI to answer in 2 sentences max!
+        const prompt = `You are JARVIS, a highly intelligent, polite AI assistant. Keep your answers extremely brief (maximum 2 sentences). User asks: ${userMessage}`;
         
-        // Changed back to the standard free endpoint that doesn't cause connection errors
         const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
         
         if (!response.ok) throw new Error("Network response was not ok");
@@ -212,4 +212,4 @@
     });
   </script>
 </body>
-    </html>
+  </html>
