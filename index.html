@@ -16,7 +16,6 @@
       font-family: 'Segoe UI', Arial, sans-serif;
       overflow: hidden;
     }
-    /* Lightweight spinning rings (No heavy glows) */
     .ring-container {
       position: relative;
       width: 300px;
@@ -83,7 +82,6 @@
       border-radius: 5px;
       font-weight: bold;
     }
-    /* Settings */
     .settings-btn {
       position: absolute; top: 20px; right: 20px; z-index: 9999;
       background: transparent; border: none; color: #ff5533; font-size: 24px;
@@ -177,14 +175,24 @@
     }
 
     async function askAI(userMessage) {
+      document.body.classList.remove('listening');
       statusText.innerText = "Processing...";
+
       try {
-        const prompt = `You are JARVIS, a polite AI. Keep answers brief. User: ${userMessage}`;
-        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
-        speak(await response.text());
+        const prompt = `You are JARVIS, a highly intelligent, polite AI assistant. Keep your answers brief and conversational. User asks: ${userMessage}`;
+        
+        // Your Pollinations API Key is included here so you don't get limited
+        const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai&token=sk_qCQt3LLyQb4BF4aetzUwsLq420f8BNQZ`);
+        
+        if (!response.ok) throw new Error("Network response was not ok");
+        
+        const aiResponse = await response.text();
+        speak(aiResponse);
+
       } catch (error) {
-        statusText.innerText = "Connection failed.";
-        speak("I am having trouble connecting.");
+        console.error(error);
+        statusText.innerText = "Connection failed. Please try again.";
+        speak("I am having trouble connecting to my main network.");
       }
     }
 
